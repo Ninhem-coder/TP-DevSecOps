@@ -1,0 +1,51 @@
+name: DevSecOps - Trivy SCA Dependency Scan
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+  security-events: write # Permet d'importer les alertes SARIF dans GitHub Security
+
+jobs:
+  trivy-sca:
+    name: Trivy SCA Quality Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Run Trivy Vulnerability Scanner in FS (Filesystem) mode
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          format: "sarif"
+          output: "trivy-results.sarif"
+          severity: "HIGH,CRITICAL"
+          limit-severities-for-sarif: true # Le rapport SARIF ne contient que HIGH/CRITICAL, comme la Quality Gate
+          exit-code: "1" # Fait échouer le job si une faille HIGH/CRITICAL est détectée
+          ignore-unfixed: true # Ne bloque pas s'il n'existe aucun correctif officiel
+          trivyignores: ".trivyignore" # Exceptions documentées (gouvernance AppSec)
+
+      - name: Afficher le tableau des CVE dans les logs
+        if: always()
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          format: "table"
+          severity: "HIGH,CRITICAL"
+          ignore-unfixed: true
+          trivyignores: ".trivyignore"
+          skip-setup-trivy: true
+
+      - name: Upload Trivy SARIF report to GitHub Security
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        if: always() # Publie le rapport même si Trivy a échoué
+        with:
+          sarif_file: "trivy-results.sarif"
