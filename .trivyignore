@@ -1,0 +1,9 @@
+# .trivyignore
+# Format attendu : ID de CVE avec justification obligatoire
+# Syntaxe Trivy : "exp:AAAA-MM-JJ" fait expirer l'exception automatiquement (la CVE rebloque la CI après cette date)
+
+# CVE-2021-33503 : ReDOS dans urllib3
+# Justification AppSec : L'URL parsing vulnérable n'est invoqué que sur des endpoints de diagnostic internes sans exposition directe à Internet (Reachability nulle).
+# Date d'expiration de l'exception : 2026-12-31
+# Revue par : Security Champion ESIEA
+CVE-2021-33503 exp:2026-12-31
