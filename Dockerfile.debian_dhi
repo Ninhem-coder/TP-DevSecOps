@@ -1,4 +1,5 @@
 # syntax=docker/dockerfile:1
+# checkov:skip=CKV_DOCKER_2:Healthcheck géré nativement par les probes HTTP Kubernetes / Cloud Run (image sans curl)
 
 ARG VIRTUAL_ENV=/opt/venv
 ARG WORKDIR=/home
@@ -34,4 +35,5 @@ COPY --from=build /usr/local/lib /usr/local/lib
 COPY --from=build ${VIRTUAL_ENV} ${VIRTUAL_ENV}
 COPY app app
 EXPOSE ${INTERNAL_SERVICE_PORT}
+USER nonroot
 ENTRYPOINT [ "python3", "-m", "fastapi", "run", "app/main.py", "--port", "1337" ]
