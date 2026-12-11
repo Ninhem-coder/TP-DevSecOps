@@ -1,3 +1,5 @@
+# checkov:skip=CKV_DOCKER_2:Healthcheck géré nativement par les probes HTTP Kubernetes / Cloud Run (image sans curl)
+# checkov:skip=CKV_DOCKER_3:Reverse proxy hors périmètre applicatif, l'image officielle Caddy doit écouter sur 80/443
 ARG CADDY_VERSION=2.11.3
 
 FROM caddy:${CADDY_VERSION}-builder AS builder
